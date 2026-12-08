@@ -1,14 +1,15 @@
-import {moonDirection, alignCamera, cameraFocal} from './camera-sky.mjs';
-import {rad,degrees,wrap,clamp,dot,sidereal,horizontal,view,orientation,azimuth} from './sky.mjs';
+import {t, language} from './language.mjs?v=0.3';
+import {moonDirection, alignCamera, cameraFocal} from './camera-sky.mjs?v=0.3';
+import {rad,degrees,wrap,clamp,dot,sidereal,horizontal,view,orientation,azimuth} from './sky.mjs?v=0.3';
 
 const byId = id => document.getElementById(id);
 const chart = byId('chart');
 const ctx = chart.getContext('2d');
 const cities = [
-  ['花蓮',23.991,121.611],['臺北',25.033,121.565],['臺中',24.147,120.674],
-  ['高雄',22.627,120.301],['東京',35.676,139.650],['新加坡',1.352,103.820],
-  ['雪梨',-33.869,151.209],['奧克蘭',-36.850,174.765],['倫敦',51.507,-0.128],
-  ['紐約',40.713,-74.006],['開普敦',-33.925,18.424],['聖地牙哥（智利）',-33.449,-70.669]
+  [t('花蓮'),23.991,121.611],[t('臺北'),25.033,121.565],[t('臺中'),24.147,120.674],
+  [t('高雄'),22.627,120.301],[t('東京'),35.676,139.650],[t('新加坡'),1.352,103.820],
+  [t('雪梨'),-33.869,151.209],[t('奧克蘭'),-36.850,174.765],[t('倫敦'),51.507,-0.128],
+  [t('紐約'),40.713,-74.006],[t('開普敦'),-33.925,18.424],[t('聖地牙哥（智利）'),-33.449,-70.669]
 ];
 const starTranslations = {
   11767:'北極星', 32349:'天狼星', 30438:'老人星', 69673:'大角星', 91262:'織女一',
@@ -18,7 +19,7 @@ const starTranslations = {
 };
 const city = byId('city');
 cities.forEach(([name],index) => city.add(new Option(name,index)));
-city.add(new Option('自訂座標','custom'));
+city.add(new Option(t('自訂座標'),'custom'));
 let site, sky, catalog, scheduled = false, locationRequest = 0;
 let az = 180, alt = 32, fov = 82, mode = 'manual', sensorView, sensorTimer, sensorRequest = 0;
 let drag, hitTargets = [], selected;
@@ -53,22 +54,22 @@ city.addEventListener('change', () => {
 byId('site').addEventListener('submit',event => {
   event.preventDefault();
   locationRequest++;
-  setSite(byId('lat').valueAsNumber,byId('lon').valueAsNumber,'自訂座標');
-  status('已套用自訂座標。');
+  setSite(byId('lat').valueAsNumber,byId('lon').valueAsNumber,t('自訂座標'));
+  status(t('已套用自訂座標。'));
 });
 byId('locate').addEventListener('click',() => {
   if (!navigator.geolocation) {
-    status('此瀏覽器無法提供定位。可選城市或輸入座標。');
+    status(t('此瀏覽器無法提供定位。可選城市或輸入座標。'));
     return;
   }
   const request = ++locationRequest;
-  status('正在取得觀測位置…');
+  status(t('正在取得觀測位置…'));
   navigator.geolocation.getCurrentPosition(({coords}) => {
     if (request !== locationRequest) return;
-    setSite(Number(coords.latitude.toFixed(6)),Number(coords.longitude.toFixed(6)),'我的位置');
-    status('已使用目前位置。');
+    setSite(Number(coords.latitude.toFixed(6)),Number(coords.longitude.toFixed(6)),t('我的位置'));
+    status(t('已使用目前位置。'));
   }, () => {
-    if (request === locationRequest) status('定位未完成。可選城市或輸入座標。');
+    if (request === locationRequest) status(t('定位未完成。可選城市或輸入座標。'));
   }, {timeout:12000,maximumAge:60000});
 });
 
@@ -83,7 +84,7 @@ function updateSky() {
   const lst = sidereal(date,site.lon);
   const convert = ([ra,dec]) => horizontal(ra,dec,site.lat,lst);
   sky = {
-    moon:{id:'moon', zh:'月亮', en:'Moon', mag:-12, v:moonDirection(date,site.lat,lst)},
+    moon:{id:'moon', zh:t('月亮'), en:'Moon', mag:-12, v:moonDirection(date,site.lat,lst)},
     stars:catalog.stars.map(star=>({...star,v:convert(star.eq)})).filter(star=>star.v[2]>=0),
     labels:catalog.labels.map(label=>({...label,v:convert(label.eq)})).filter(label=>label.v[2]>=0),
     paths:catalog.paths.map(path=>path.map(convert))
@@ -108,9 +109,9 @@ function draw() {
   ctx.clearRect(0,0,width,height);
   if (camera && (!cameraFrame || (!cameraAbsolute && !cameraAlignment) || !video.videoWidth)) {
     hitTargets = [];
-    byId('bearing').textContent = '將天體對準中央';
+    byId('bearing').textContent = t('將天體對準中央');
     byId('zoom-label').textContent = '';
-    byId('target').textContent = cameraFrame ? '等待校正' : '等待方向資料';
+    byId('target').textContent = cameraFrame ? t('等待校正') : t('等待方向資料');
     drawCrosshair(centerX, centerY);
     return;
   }
@@ -231,12 +232,12 @@ function draw() {
   drawCrosshair(centerX,centerY);
   const bearing=wrap(Math.round(azimuth(basis.forward)));
   const elevation=degrees(Math.asin(clamp(basis.forward[2],-1,1)));
-  const compass=['北','東北','東','東南','南','西南','西','西北'];
-  byId('bearing').textContent=compass[Math.round(bearing/45)%8]+' '+bearing+'° · 仰角 '+Math.round(elevation)+'°';
-  byId('zoom-label').textContent=camera ? '鏡頭視角 '+cameraFov.value+'°' : '視野 '+fov+'°';
+  const compass=['北','東北','東','東南','南','西南','西','西北'].map(t);
+  byId('bearing').textContent=compass[Math.round(bearing/45)%8]+' '+bearing+"° · "+t("仰角")+" "+Math.round(elevation)+'°';
+  byId('zoom-label').textContent=camera ? t("鏡頭視角")+" "+cameraFov.value+'°' : t("視野")+" "+fov+'°';
   const item=selected || nearby;
-  const title=item ? [item.zh,selected && item.en!==item.zh ? item.en : '',item.constellation].filter(Boolean).join(' · ')
-    : elevation<0 ? '準星朝向地平線下方' : '準星附近未標出亮星或星座';
+  const title=item ? [item.zh,selected && language !== 'en' && item.en!==item.zh ? item.en : '',item.constellation].filter(Boolean).join(' · ')
+    : elevation<0 ? t('準星朝向地平線下方') : t('準星附近未標出亮星或星座');
   byId('target').textContent=title;
 }
 
@@ -262,7 +263,7 @@ function setMode(next) {
   selected=undefined;
   schedule();
 }
-function manual(message='拖曳星圖移動，點選亮星或星座名稱查看。') {
+function manual(message=t('拖曳星圖移動，點選亮星或星座名稱查看。')) {
   sensorRequest++;
   clearTimeout(sensorTimer);
   if (sensorView && mode==='sensor') {
@@ -294,14 +295,14 @@ async function openSensorMode(next) {
   }
   const Event = window.DeviceOrientationEvent;
   if (!Event || !isSecureContext) {
-    manual('手機指向與相機觀星需要支援方向感測的瀏覽器與 HTTPS。');
+    manual(t('手機指向與相機觀星需要支援方向感測的瀏覽器與 HTTPS。'));
     return;
   }
   if (next === 'camera' && !navigator.mediaDevices?.getUserMedia) {
-    manual('這個瀏覽器無法開啟相機。可以使用手機指向或手動星圖。');
+    manual(t('這個瀏覽器無法開啟相機。可以使用手機指向或手動星圖。'));
     return;
   }
-  manual('正在取得手機權限…');
+  manual(t('正在取得手機權限…'));
   const request = sensorRequest;
   try {
     // Both requests start from the same user gesture, including on iOS.
@@ -317,7 +318,7 @@ async function openSensorMode(next) {
     const granted = await direction;
     if (request !== sensorRequest) return;
     if (!granted) {
-      manual('方向感測未授權。可以使用手動星圖。');
+      manual(t('方向感測未授權。可以使用手動星圖。'));
       return;
     }
     if (stream) {
@@ -325,16 +326,16 @@ async function openSensorMode(next) {
       if (request !== sensorRequest) return;
       video.hidden = false;
       stream.getVideoTracks()[0]?.addEventListener('ended', () => {
-        if (request === sensorRequest) manual('相機畫面已中斷。');
+        if (request === sensorRequest) manual(t('相機畫面已中斷。'));
       });
     }
     sensorPriority = -1;
     setMode(next);
     if (next === 'camera') updateReferences();
-    status('正在等待手機提供方向資料…');
-    sensorTimer = setTimeout(() => manual('手機未提供可用的方向資料。已切回手動星圖。'),4500);
+    status(t('正在等待手機提供方向資料…'));
+    sensorTimer = setTimeout(() => manual(t('手機未提供可用的方向資料。已切回手動星圖。')),4500);
   } catch {
-    if (request === sensorRequest) manual('無法開啟相機。請確認相機權限，或切換至手機指向。');
+    if (request === sensorRequest) manual(t('無法開啟相機。請確認相機權限，或切換至手機指向。'));
   }
 }
 byId('sensor').addEventListener('click', () => openSensorMode('sensor'));
@@ -356,9 +357,9 @@ function updateReferences() {
   align.disabled = !cameraFrame || !choices.length;
 }
 function announceCamera() {
-  status(cameraAlignment ? '已校正。轉動手機可查看附近天體。'
-    : cameraAbsolute ? '相機已啟用。對準月亮或亮星可校正位置。'
-    : '手機只提供相對方向。請先用月亮或亮星校正。');
+  status(cameraAlignment ? t('已校正。轉動手機可查看附近天體。')
+    : cameraAbsolute ? t('相機已啟用。對準月亮或亮星可校正位置。')
+    : t('手機只提供相對方向。請先用月亮或亮星校正。'));
 }
 align.addEventListener('click', () => {
   if (!cameraFrame || !catalog) return;
@@ -369,7 +370,7 @@ align.addEventListener('click', () => {
     : star && horizontal(...star.eq,site.lat,lst);
   if (!target || target[2] <= 0) {
     updateSky();
-    status('這顆天體目前在地平線下，請選另一顆。');
+    status(t('這顆天體目前在地平線下，請選另一顆。'));
     return;
   }
   cameraAlignment = alignCamera(cameraFrame.forward,target);
@@ -409,12 +410,12 @@ function readSensor(event) {
       announceCamera();
     }
   } else {
-    if (!sensorView) status('手機指向已啟用。若有偏移，可以微調方位校準。');
+    if (!sensorView) status(t('手機指向已啟用。若有偏移，可以微調方位校準。'));
     sensorView = orientation(heading-Number(byId('offset').value),beta,gamma,screenAngle);
   }
   sensorPriority = priority;
   clearTimeout(sensorTimer);
-  sensorTimer = setTimeout(() => manual('方向資料已中斷。已切回手動星圖。'),4500);
+  sensorTimer = setTimeout(() => manual(t('方向資料已中斷。已切回手動星圖。')),4500);
   schedule();
 }
 window.addEventListener('deviceorientationabsolute',readSensor);
@@ -486,20 +487,24 @@ async function loadJson(file) {
   if (!response.ok) throw new Error('Unable to load '+file);
   return response.json();
 }
+function constellationLabel(properties) {
+  if (language === 'zh-Hant') return properties.zh?.replace('飛鱼座','飛魚座') || properties.en;
+  return properties[language] || properties.en;
+}
 try {
   const [stars,labels,lines,names]=await Promise.all([
     loadJson('stars.6.json'),loadJson('constellations.json'),
     loadJson('constellations.lines.json'),loadJson('starnames.json')
   ]);
-  const constellationNames=new Map(labels.features.map(item=>[item.id,item.properties.zh?.replace('飛鱼座','飛魚座') || item.properties.en]));
+  const constellationNames=new Map(labels.features.map(item=>[item.id,constellationLabel(item.properties)]));
   catalog={
     stars:stars.features.map(({id,geometry,properties})=>{
       const entry=names[id];
       return {id,eq:geometry.coordinates,mag:properties.mag,en:entry?.name,
-        zh:starTranslations[id] || entry?.name,constellation:constellationNames.get(entry?.c)};
+        zh:language === 'zh-Hant' ? (starTranslations[id] || entry?.name) : (entry?.[language] || entry?.name),constellation:constellationNames.get(entry?.c)};
     }),
     labels:labels.features.map(({geometry,properties})=>({
-      eq:geometry.coordinates,zh:properties.zh?.replace('飛鱼座','飛魚座') || properties.en,en:properties.en
+      eq:geometry.coordinates,zh:constellationLabel(properties),en:properties.en
     })),
     paths:lines.features.flatMap(item=>item.geometry.coordinates)
   };
@@ -507,6 +512,6 @@ try {
   setInterval(updateSky,5000);
 } catch (error) {
   console.error(error);
-  byId('target').textContent='無法載入星表';
-  status('請重新整理頁面，或確認網站的 data 資料夾已上傳。');
+  byId('target').textContent=t('無法載入星表');
+  status(t('請重新整理頁面，或確認網站的 data 資料夾已上傳。'));
 }

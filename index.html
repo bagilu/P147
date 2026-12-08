@@ -6,59 +6,30 @@
 <meta name="description" content="舉起手機，看看你面前是哪片星空。以觀測位置、時間和手機朝向計算當地的亮星與星座。">
 <meta name="theme-color" content="#090c17">
 <title>P147 星空羅盤｜Sky Compass</title>
-<link rel="stylesheet" href="./style.css">
-<script type="module" src="./app.mjs"></script>
+<link rel="stylesheet" href="./style.css?v=0.3">
+<script type="module" src="./language.mjs?v=0.3"></script>
 </head>
 <body>
 <main>
-<header><div><h1>星空羅盤</h1><p>Sky Compass</p></div><span>P147 · V0.2</span></header>
-<section aria-label="星圖">
-<div class="toolbar">
-<button id="manual" type="button" aria-pressed="true">手動星圖</button>
-<button id="sensor" type="button" aria-pressed="false">手機指向</button>
-<button id="camera" type="button" aria-pressed="false">相機觀星</button>
-<button id="locate" type="button">使用我的位置</button>
-</div>
-<div class="sky">
-<video id="camera-video" hidden muted playsinline aria-hidden="true"></video>
-<canvas id="chart" tabindex="0" aria-label="互動星圖。手動模式可用方向鍵移動，用加減鍵縮放。"></canvas>
-<div class="overlay"><span id="bearing"></span><span id="zoom-label"></span></div>
-</div>
-<div class="readout">
-<div><strong id="target">載入星表中…</strong><div id="status" role="status">拖曳星圖移動，點選亮星或星座名稱查看。</div></div>
-<div class="zoom" id="chart-zoom"><button id="out" type="button" aria-label="縮小">−</button><button id="in" type="button" aria-label="放大">＋</button></div>
-</div>
-<div id="camera-controls" hidden>
-<p>確認下方觀測地點正確。選擇認得的天體，將它對準畫面中央，再按「以此校正」。</p>
-<div class="camera-actions">
-<label>校正天體<select id="camera-reference"></select></label>
-<button id="camera-align" type="button" disabled>以此校正</button>
-<button id="camera-reset" type="button">重設相機校正</button>
-</div>
-<label>鏡頭視角 <output id="camera-fov-label" for="camera-fov">70°</output>
-<input id="camera-fov" type="range" min="45" max="110" step="1" value="70"></label>
-</div>
+<header><strong>P147 · V0.3</strong><nav class="top-nav"><label><span>語言</span><select id="language"><option value="zh-Hant">繁體中文</option><option value="en">English</option><option value="ja">日本語</option></select></label></nav></header>
+<section class="home-hero">
+<div><h1>星空羅盤</h1><p>把手機對向天空，看看眼前是哪顆星。</p><a class="start" href="./observe.html" data-language-link>打開星圖</a></div>
+<img src="./assets/images/hero.jpg" alt="手持手機對向夜空，螢幕上有準星與星點">
 </section>
-<div class="settings">
-<form id="site">
-<h2>觀測地點</h2>
-<label>城市<select id="city"></select></label>
-<div class="coords">
-<label>緯度 <input id="lat" type="number" min="-90" max="90" step="any" required></label>
-<label>經度 <input id="lon" type="number" min="-180" max="180" step="any" required></label>
+<div class="home-copy">
+<section><h2>為什麼需要星空羅盤？</h2><p>看到一顆亮星卻叫不出名字？紙本星圖需要自己對照方向，剛開始觀星時尤其容易迷失。</p></section>
+<section><h2>適合誰使用？</h2><p>為初學觀星者、課堂示範及想辨認星座的訪客設計。依觀測地點與時間繪出當地可見的星空。</p></section>
+<section><h2>可以做什麼？</h2><p>拖曳星圖查看亮星和星座。支援方向感測的手機也能即時指向，或在後鏡頭畫面上疊加月亮與亮星標記。</p></section>
+<section><h2>如何開始？</h2><ol><li>打開星圖，選擇城市或使用目前位置。</li><li>先試手動星圖。使用手機指向或相機觀星時，依瀏覽器提示授權。</li><li>用相機觀星時，把認得的月亮或亮星對準準星，再選擇該天體並按「以此校正」。</li></ol></section>
+<section><h2>使用技術</h2><p>GitHub Pages 提供靜態網頁。星圖以 Canvas 繪製，天體位置由星表、時間及觀測座標計算。相機畫面不錄影、不上傳，定位與校正無需 AI。</p></section>
 </div>
-<button type="submit">套用座標</button>
-</form>
-<div class="options">
-<h2>星圖設定</h2>
-<label class="check"><input type="checkbox" id="lines" checked> 顯示星座連線</label>
-<label>方位校準 <output id="offset-label" for="offset">0°</output>
-<input id="offset" type="range" min="-180" max="180" step="1" value="0"></label>
-<button id="reset" type="button">重設校準</button>
-<p id="observer"></p>
-</div>
-</div>
-<footer>慈濟大學 經營管理學系 · 智慧商情研究室 · <a href="https://tcubmdsbilab.github.io/P101/">好玩實驗室</a> · Web Version V0.2</footer>
+<footer><span>慈濟大學 經營管理學系</span> · <span>智慧商情研究室</span> · <a href="https://tcubmdsbilab.github.io/P101/">好玩實驗室</a> · Web Version V0.3 · SBI-P-SDS v3.9<details>
+<summary>使用分析與隱私</summary>
+<p>本站使用 P101 的匿名分析，估計瀏覽、停留及活躍時間，並記錄裝置類型與來源網域。隨機訪客識別碼原則上保留 7 天。相機影像、觀測座標與方向感測資料均在手機瀏覽器內處理，不送往分析服務。</p>
+</details></footer>
 </main>
+<script defer src="https://tcubmdsbilab.github.io/P101/analytics/v0.1/analytics.js"
+  data-project="P147"
+  data-endpoint="https://mfljkyvdadxlrbxlboce.supabase.co/functions/v1/P101-analytics-ingest"></script>
 </body>
 </html>

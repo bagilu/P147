@@ -1,4 +1,4 @@
-import {rad, degrees, wrap, dot, horizontal, azimuth, view} from './sky.mjs';
+import {rad, degrees, wrap, dot, horizontal, azimuth, view} from './sky.mjs?v=0.3';
 
 const sin = angle => Math.sin(angle * rad);
 const cos = angle => Math.cos(angle * rad);
